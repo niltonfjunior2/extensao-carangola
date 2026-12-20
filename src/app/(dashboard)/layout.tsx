@@ -89,13 +89,31 @@ export default async function DashboardLayout({
   const visibleItems = DASHBOARD_NAV_ITEMS.filter((item) => item.roles.includes(profile.role));
 
   let pendingUsersCount = 0;
+  let pendingAuditCount = 0;
   if (profile.role === 'admin_extensao') {
     const adminDb = createAdminClient();
-    const { count } = await (adminDb.from('profiles') as any)
-      .select('id', { count: 'exact', head: true })
-      .eq('role', 'desativado');
-    pendingUsersCount = count ?? 0;
+    const [usersRes, eventsRes] = await Promise.all([
+      (adminDb.from('profiles') as any)
+        .select('id', { count: 'exact', head: true })
+        .eq('role', 'desativado'),
+      (adminDb.from('events') as any)
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'submetido'),
+    ]);
+    pendingUsersCount = usersRes.count ?? 0;
+    pendingAuditCount = eventsRes.count ?? 0;
   }
+
+  const badgeByHref: Record<string, { count: number; label: string }> = {
+    '/admin/usuarios': {
+      count: pendingUsersCount,
+      label: `${pendingUsersCount} usuário(s) aguardando ativação`,
+    },
+    '/auditoria': {
+      count: pendingAuditCount,
+      label: `${pendingAuditCount} ação(ões) aguardando auditoria`,
+    },
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -113,13 +131,13 @@ export default async function DashboardLayout({
               >
                 {item.icon}
                 <span>{item.label}</span>
-                {item.href === '/admin/usuarios' && pendingUsersCount > 0 && (
+                {badgeByHref[item.href]?.count > 0 && (
                   <span
-                    aria-label={`${pendingUsersCount} usuário(s) aguardando ativação`}
-                    title={`${pendingUsersCount} usuário(s) aguardando ativação`}
+                    aria-label={badgeByHref[item.href].label}
+                    title={badgeByHref[item.href].label}
                     className="ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold leading-none shadow-sm"
                   >
-                    {pendingUsersCount}
+                    {badgeByHref[item.href].count}
                   </span>
                 )}
               </Link>

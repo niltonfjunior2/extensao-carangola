@@ -1,7 +1,7 @@
 'use server';
 
 // Lógica de Segurança: Gestão de Mandatos das Autoridades Signatárias com RBAC Rígido
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/auth/rbac';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
@@ -59,7 +59,7 @@ export async function createMandateAction(formData: FormData): Promise<ActionRes
   }
 
   const { role, authority_name, masp, official_act, start_date } = validation.data;
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   try {
     // 3. Desativação do titular ativo anterior para o mesmo cargo
@@ -111,7 +111,7 @@ export async function deactivateMandateAction(mandateId: string): Promise<Action
     };
   }
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const today = new Date().toISOString().split('T')[0];
 
   const table = supabase.from('mandates') as any;
@@ -153,7 +153,7 @@ export async function updateActiveMandateAction(formData: FormData): Promise<Act
     };
   }
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const table = supabase.from('mandates') as any;
 
   const { data: existing, error: fetchError } = await table
