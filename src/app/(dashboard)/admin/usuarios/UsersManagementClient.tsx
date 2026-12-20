@@ -431,6 +431,7 @@ export function UsersManagementClient({
       {editingUser && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <form
+            key={editingUser.id}
             onSubmit={(e) => {
               e.preventDefault();
               setStatus(null);

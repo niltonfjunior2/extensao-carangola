@@ -166,3 +166,12 @@ Para atender integralmente ao **Edital PAEx nº 12/2026** (Processo SEI `2350.01
   *R:* Por força da regra de imutabilidade jurídica, o certificado anterior deve ser formalmente revogado com justificativa expressa registrada em log e uma nova certidão emitida.
 * **P: Onde fica a sala do NUPEX para suporte presencial?**  
   *R:* Praça dos Estudantes, 23 — Santa Emília, Carangola - MG.
+
+
+---
+
+## Atualizações Operacionais (Sprint 13 & Governança)
+- **Usuários & Perfis (`/admin/usuarios`):** CRUD completo para `admin_extensao` (criar, editar dados cadastrais, alterar perfil incluindo `apoio_extensao` e `desativado`, e excluir usuários). Badges vermelhos na barra superior indicam quantas solicitações (`desativado`) e ações (`submetido`) aguardam atenção.
+- **Mandatos (`/admin/mandatos`):** Gestão dos 3 titulares (**Coordenação de Extensão**, **Direção da Unidade** e **Vice-Direção da Unidade**), com edição inline e **Backup de Transição de Mandato**.
+- **Certificados (`/admin/certificados`):** Consulta e revogação formal com justificativa (`admin_extensao` e `apoio_extensao`).
+- **Dados & Backup (`/admin/dados`):** Exportação JSON + SHA-256, Cold Ledger offline e restauração/reidratação transacional (`POST /api/system/backup`).

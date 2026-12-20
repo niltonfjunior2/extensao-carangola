@@ -4,7 +4,7 @@ import { useState, useTransition, Suspense } from 'react';
 import Image from "next/image";
 import { Lock, Mail, ArrowRight, User, CreditCard, UserPlus, KeyRound, Info, BadgeCheck, Copy, Check } from "lucide-react";
 import { loginAction, registerAction, requestPasswordResetAction } from '@/app/actions/auth';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { StatusAlert } from '@/components/ui/StatusAlert';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 
@@ -23,7 +23,6 @@ function DeniedAccessNotice() {
 }
 
 export default function LoginPage() {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);

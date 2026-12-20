@@ -21,6 +21,19 @@ const ROLE_DEFAULT_ROUTES: Record<UserRole, string> = {
   participante: '/',
 };
 
+/**
+ * Resolve o e-mail pessoal vinculado no Supabase Auth quando o usuário informa seu @uemg.br.
+ */
+async function resolveAuthEmail(email: string): Promise<string> {
+  if (!email.endsWith('@uemg.br')) return email;
+  const adminDb = createAdminClient();
+  const { data: matchedProfile } = await (adminDb.from('profiles') as any)
+    .select('personal_email')
+    .eq('email', email)
+    .maybeSingle();
+  return matchedProfile?.personal_email || email;
+}
+
 const LoginSchema = z.object({
   email: z.string().email('Por favor, insira um e-mail válido.').trim().toLowerCase(),
   password: z.string().min(6, 'A senha deve conter no mínimo 6 caracteres.'),
@@ -46,18 +59,7 @@ export async function loginAction(
 
   const { email, password } = validation.data;
   const supabase = await createClient();
-
-  let authEmail = email;
-  if (email.endsWith('@uemg.br')) {
-    const adminDb = createAdminClient();
-    const { data: matchedProfile } = await (adminDb.from('profiles') as any)
-      .select('personal_email')
-      .eq('email', email)
-      .maybeSingle();
-    if (matchedProfile?.personal_email) {
-      authEmail = matchedProfile.personal_email;
-    }
-  }
+  const authEmail = await resolveAuthEmail(email);
 
   const { data: authData, error: signInError } = await supabase.auth.signInWithPassword({
     email: authEmail,
@@ -259,17 +261,7 @@ export async function requestPasswordResetAction(formData: FormData): Promise<Ac
   const proto = reqHeaders.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
   const redirectTo = `${proto}://${host}/redefinir-senha`;
 
-  let targetEmail = emailParsed.data;
-  if (targetEmail.endsWith('@uemg.br')) {
-    const adminDb = createAdminClient();
-    const { data: matchedProfile } = await (adminDb.from('profiles') as any)
-      .select('personal_email')
-      .eq('email', targetEmail)
-      .maybeSingle();
-    if (matchedProfile?.personal_email) {
-      targetEmail = matchedProfile.personal_email;
-    }
-  }
+  const targetEmail = await resolveAuthEmail(emailParsed.data);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
